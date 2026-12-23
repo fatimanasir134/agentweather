@@ -17,7 +17,7 @@ def fetch_hourly(url, variables):
         "latitude": LATITUDE,
         "longitude": LONGITUDE,
         "hourly": ",".join(variables),
-        "past_days": 2,
+        "past_days": 5,
         "forecast_days": 1,
         "timezone": "UTC",
     }
@@ -36,7 +36,7 @@ def fetch_openmeteo():
 
     now = pd.Timestamp.now(tz="UTC")
     df = df[df["time"] <= now]        # drop hours that haven't happened yet
-    return df.tail(48).reset_index(drop=True)
+    return df.tail(96).reset_index(drop=True)
 
 
 if __name__ == "__main__":
