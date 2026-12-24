@@ -1,3 +1,4 @@
+import time
 from datetime import datetime, timezone
 from math import asin, cos, radians, sin, sqrt
 import os
@@ -13,9 +14,15 @@ OW_URL = "https://api.openweathermap.org/data/2.5"
 
 
 def get_json(url, params):
-    r = requests.get(url, params=params, timeout=30)
-    r.raise_for_status()
-    return r.json()
+    for attempt in range(3):
+        try:
+            r = requests.get(url, params=params, timeout=30)
+            r.raise_for_status()
+            return r.json()
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt == 2:        # third failure: give up
+                raise
+            time.sleep(5)
 
 
 def fetch_openweather():
@@ -30,8 +37,9 @@ def fetch_openweather():
             "ow_wind_speed": weather["wind"]["speed"] * 3.6,  # m/s to km/h
             "ow_pm2_5": air["list"][0]["components"]["pm2_5"],
         }
-    except Exception as error:
-        print("OpenWeather failed:", type(error).__name__)
+        except Exception as error:
+        code = getattr(getattr(error, "response", None), "status_code", "")
+        print("OpenWeather failed:", type(error).__name__, code)
         return {}
 
 
