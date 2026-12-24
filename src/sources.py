@@ -1,26 +1,27 @@
+import os
 import time
 from datetime import datetime, timezone
 from math import asin, cos, radians, sin, sqrt
-import os
 
 import requests
 from dotenv import load_dotenv
 
 from src.config import LATITUDE, LONGITUDE
 
-load_dotenv()   # reads your keys from .env
+load_dotenv()
 
 OW_URL = "https://api.openweathermap.org/data/2.5"
 
 
 def get_json(url, params):
+    """Call an API, retrying up to 3 times if the connection fails."""
     for attempt in range(3):
         try:
             r = requests.get(url, params=params, timeout=30)
             r.raise_for_status()
             return r.json()
         except (requests.ConnectionError, requests.Timeout):
-            if attempt == 2:        # third failure: give up
+            if attempt == 2:
                 raise
             time.sleep(5)
 
@@ -37,7 +38,7 @@ def fetch_openweather():
             "ow_wind_speed": weather["wind"]["speed"] * 3.6,  # m/s to km/h
             "ow_pm2_5": air["list"][0]["components"]["pm2_5"],
         }
-        except Exception as error:
+    except Exception as error:
         code = getattr(getattr(error, "response", None), "status_code", "")
         print("OpenWeather failed:", type(error).__name__, code)
         return {}
@@ -59,11 +60,9 @@ def fetch_aqicn():
             print("AQICN failed:", body.get("data"))
             return {}
         data = body["data"]
-
         km = distance_km(LATITUDE, LONGITUDE, *data["city"]["geo"])
         measured = datetime.fromisoformat(data["time"]["iso"])
         hours_old = (datetime.now(timezone.utc) - measured).total_seconds() / 3600
-
         if km > 50 or hours_old > 3:
             print(f"AQICN skipped: station is {km:.0f} km away, {hours_old:.1f} hours old")
             return {}
@@ -71,6 +70,7 @@ def fetch_aqicn():
     except Exception as error:
         print("AQICN failed:", type(error).__name__)
         return {}
+
 
 if __name__ == "__main__":
     print(fetch_openweather())
