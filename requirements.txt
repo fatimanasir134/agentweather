@@ -3,3 +3,5 @@ pandas
 numpy
 python-dotenv
 hopsworks[python]==5.2.*
+scikit-learn
+matplotlib

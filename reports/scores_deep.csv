@@ -1,0 +1,17 @@
+target,model,RMSE,MAE,R2
+temperature_2m,prophet,6.815,6.278,-0.403
+relative_humidity_2m,prophet,11.584,9.264,0.378
+precipitation,prophet,0.474,0.169,-0.033
+us_aqi,prophet,46.118,40.334,-1.495
+uv_index,prophet,0.865,0.437,0.567
+wind_u,prophet,4.683,3.392,-0.196
+wind_v,prophet,2.51,1.89,0.233
+rain,prophet,0.274,0.114,0.0
+temperature_2m,lstm,1.692,1.328,0.914
+relative_humidity_2m,lstm,8.684,6.497,0.65
+precipitation,lstm,0.467,0.112,-0.001
+us_aqi,lstm,20.369,15.254,0.513
+uv_index,lstm,0.35,0.196,0.929
+wind_u,lstm,4.051,2.939,0.105
+wind_v,lstm,2.429,1.764,0.282
+rain,lstm,0.266,0.118,0.052
