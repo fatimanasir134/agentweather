@@ -258,8 +258,11 @@ def load_inputs():
     data = store.get_feature_group("weather_hourly", version=2).read().sort_values("time")
     data["time"] = pd.to_datetime(data["time"], utc=True)
     if now() - data["time"].max() > pd.Timedelta(hours=2):   # store is behind
-        data = pd.concat([data, build_features().tail(48)])
-        data = data.drop_duplicates("time", keep="last")
+        try:
+            data = pd.concat([data, build_features().tail(48)])
+            data = data.drop_duplicates("time", keep="last")
+        except Exception as e:
+            print(f"::warning::live fetch failed, using stored data: {type(e).__name__}")
     data = data.sort_values("time").set_index("time").asfreq("h").reset_index()
 
     models = project.get_model_registry().get_models("agentweather_models")

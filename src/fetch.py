@@ -1,5 +1,6 @@
 import pandas as pd
 import requests
+import time
 
 from src.config import LATITUDE, LONGITUDE
 
@@ -10,6 +11,15 @@ WEATHER_VARS = ["temperature_2m", "relative_humidity_2m", "precipitation",
                 "wind_speed_10m", "wind_direction_10m"]
 AIR_VARS = ["us_aqi", "pm2_5", "pm10", "uv_index"]
 
+def get_with_retry(url, params):
+    for attempt in range(1, 4):
+        try:
+            return requests.get(url, params=params, timeout=60)
+        except (requests.ConnectionError, requests.Timeout):
+            print(f"Open-Meteo did not answer (try {attempt} of 3)")
+            if attempt == 3:
+                raise
+            time.sleep(10)
 
 def fetch_hourly(url, variables):
     """Ask one Open-Meteo API for hourly values and return a table."""
@@ -21,7 +31,7 @@ def fetch_hourly(url, variables):
         "forecast_days": 1,
         "timezone": "UTC",
     }
-    r = requests.get(url, params=params, timeout=30)
+    r = get_with_retry(url, params)
     r.raise_for_status()
     df = pd.DataFrame(r.json()["hourly"])
     df["time"] = pd.to_datetime(df["time"], utc=True)
