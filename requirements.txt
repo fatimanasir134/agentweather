@@ -7,3 +7,4 @@ scikit-learn
 matplotlib
 scikit-learn==1.10.0
 numpy==2.4.6
+langgraph
