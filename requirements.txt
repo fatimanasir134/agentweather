@@ -5,3 +5,5 @@ python-dotenv
 hopsworks[python]==5.2.*
 scikit-learn
 matplotlib
+scikit-learn==1.10.0
+numpy==2.4.6

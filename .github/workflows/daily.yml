@@ -1,0 +1,21 @@
+name: Daily training
+
+on:
+  schedule:
+    - cron: "40 1 * * *"   # about 6:40 am Pakistan time
+  workflow_dispatch:       # manual runs, and later the Drift agent
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-train.txt
+      - run: python -m src.train_daily
+        env:
+          HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+          HOPSWORKS_HOST: ${{ secrets.HOPSWORKS_HOST }}
