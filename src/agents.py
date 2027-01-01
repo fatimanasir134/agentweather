@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from langgraph.graph import END, START, StateGraph
 
 from src.features import build_features
+from src.save import insert_and_wait
 
 load_dotenv()
 MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
@@ -49,7 +50,7 @@ def write_log(name, rows):
     group = store.get_or_create_feature_group(
         name=name, version=1, primary_key=["id"], hudi_precombine_key="updated_at",
         online_enabled=False, time_travel_format="HUDI", statistics_config=False)
-    group.insert(df)
+    insert_and_wait(group, df)
 
 
 def load_memory():

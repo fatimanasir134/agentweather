@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 from src.features import build_features
 from src.sources import fetch_aqicn, fetch_openweather
+from src.save import insert_and_wait
 
 load_dotenv()
 
@@ -29,7 +30,7 @@ def upload(store, name, df):
         online_enabled=False,
         time_travel_format="HUDI",
     )
-    group.insert(df)
+    insert_and_wait(group, df)
     print("Sent", len(df), "rows to", name)
 
 

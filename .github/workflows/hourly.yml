@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
   actions: write
+  
+concurrency:
+  group: hourly
+  cancel-in-progress: false
 
 jobs:
   run:
